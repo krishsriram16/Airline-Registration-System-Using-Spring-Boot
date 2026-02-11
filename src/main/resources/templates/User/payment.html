@@ -1,0 +1,623 @@
+<!--
+  payment.html
+  This page handles the payment step in the airline booking flow. It displays flight summary, collects payment details, and triggers booking creation after payment.
+  Used after flight selection and before showing the boarding pass.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - KUB Airlines</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <link rel="stylesheet" href="../../static/css/style.css" th:href="@{/css/style.css}">
+    <style>
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 9%;
+            background: white;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .navbar {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin: 0 auto;
+            padding: 0;
+            flex: 1;
+            justify-content: center;
+        }
+        .header .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #333;
+        }
+        .header a:not(.logo) {
+            text-decoration: none;
+            color: #333;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0.5rem 1rem;
+        }
+        .header a:hover:not(.logo) {
+            color: #2ecc71;
+        }
+        .header .user-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 2rem;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            transition: background 0.3s;
+        }
+        .header .user-avatar:hover {
+            background: #e0f7ef;
+        }
+        .header .user-avatar img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+        .login-btn {
+            background-color: #2ecc71;
+            color: white !important;
+            padding: 0.7rem 1.5rem !important;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        .login-btn:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        .payment-container {
+            max-width: 600px;
+            margin: 120px auto 50px;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .flight-summary {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        .card-input {
+            margin-bottom: 1.5rem;
+        }
+        .card-input label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        .card-input input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .card-input input:focus {
+            border-color: #2ecc71;
+            outline: none;
+        }
+        .expiry-cvv {
+            display: flex;
+            gap: 1rem;
+        }
+        .expiry-cvv > div {
+            flex: 1;
+        }
+        .pay-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .pay-btn:hover {
+            background: #27ae60;
+        }
+        .success-animation {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .success-content {
+            text-align: center;
+        }
+        .success-content h2 {
+            margin-top: 1rem;
+            color: #2ecc71;
+        }
+        .success-content p {
+            margin-top: 0.5rem;
+            color: #666;
+        }
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #2ecc71;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: scale-up 0.3s ease-in-out;
+            margin: 0 auto;
+        }
+        .success-checkmark i {
+            color: white;
+            font-size: 40px;
+        }
+        @keyframes scale-up {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+        .seat-map {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 10px;
+            margin: 1rem 0 2rem;
+        }
+        .seat-map h4 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        .airplane {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        .airplane-nose {
+            width: 40px;
+            height: 40px;
+            background: #ddd;
+            border-radius: 20px 20px 0 0;
+        }
+        .rows {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .row {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            position: relative;
+        }
+        .row::after {
+            content: '';
+            width: 40px; /* aisle width */
+            height: 100%;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .seat-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .seat-group:first-child {
+            margin-right: 40px; /* aisle space */
+        }
+        .seat {
+            width: 45px;
+            height: 45px;
+            border: 2px solid #2ecc71;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #666;
+            transition: all 0.3s;
+            background: white;
+        }
+        .seat.selected {
+            background: #2ecc71;
+            color: white;
+        }
+        .seat.selected-by-other {
+            background: #f1c40f;
+            border-color: #f1c40f;
+            color: white;
+            cursor: not-allowed;
+        }
+        .seat.occupied {
+            background: #e74c3c;
+            border-color: #e74c3c;
+            color: white;
+            cursor: not-allowed;
+        }
+        .seat:not(.occupied):not(.selected-by-other):hover {
+            background: #27ae60;
+            color: white;
+        }
+        .seat-legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+        .legend-available {
+            border: 2px solid #2ecc71;
+        }
+        .legend-selected {
+            background: #2ecc71;
+        }
+        .legend-occupied {
+            background: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <!-- header section starts  -->
+    <header class="header">
+        <a href="/index-user" class="logo"><i class="fas fa-plane" aria-hidden="true"></i> KUB Airlines</a>
+        <nav class="navbar" style="flex: 1; justify-content: center;">
+            <a href="/index-user">Home</a>
+            <a href="/index-user#book-form">Booking</a>
+        </nav>
+        <a href="/user/my-flights" class="user-avatar" style="margin-left: 2rem; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: none; transition: background 0.3s;">
+            <img src="../../static/images/user.svg" th:src="@{/images/user.svg}" alt="My Flights" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: none; display: block; margin: 0; padding: 0; vertical-align: middle;" />
+        </a>
+    </header>
+
+    <!-- Payment Section -->
+    <div class="payment-container">
+        <div class="flight-summary">
+            <h2 style="margin-bottom: 1rem;">Flight Summary</h2>
+            <div class="summary-row">
+                <span>Flight Number:</span>
+                <span th:text="${flightNumber}">XX-000</span>
+            </div>
+            <div class="summary-row">
+                <span>From - To:</span>
+                <span th:text="${from + ' → ' + to}">City A → City B</span>
+            </div>
+            <div class="summary-row">
+                <span>Date:</span>
+                <span th:text="${date}">2024-04-03</span>
+            </div>
+            <div class="summary-row">
+                <span>Passengers:</span>
+                <span th:text="${passengers}">1</span>
+            </div>
+            <div class="summary-row">
+                <span><i class="fas fa-suitcase"></i> Baggage Limit:</span>
+                <span th:text="${flightNumber == '6E-2491' ? '25kg' : (flightNumber == 'AI-184' ? '30kg' : '28kg')}">25kg</span>
+            </div>
+            <div class="summary-row" style="margin-top: 1rem; font-weight: bold; font-size: 1.2rem;">
+                <span>Total Amount:</span>
+                <span th:text="${'₹' + amount}">₹0</span>
+            </div>
+        </div>
+
+        <form id="paymentForm">
+            <h3 style="margin-bottom: 1.5rem; color: #333;">Passenger Details</h3>
+            <div id="passengerDetails">
+                <!-- Passenger details will be dynamically added here -->
+            </div>
+
+            <h3 style="margin: 2rem 0 1.5rem; color: #333;">Payment Details</h3>
+            <div class="card-input">
+                <label>Card Number</label>
+                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCardNumber(this)" required>
+            </div>
+            <div class="expiry-cvv">
+                <div class="card-input">
+                    <label>Expiry Date</label>
+                    <input type="text" id="expiry" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)" required>
+                </div>
+                <div class="card-input">
+                    <label>CVV</label>
+                    <input type="text" id="cvv" placeholder="123" maxlength="3" required>
+                </div>
+            </div>
+            <button type="submit" class="pay-btn">Pay Now</button>
+        </form>
+    </div>
+
+    <!-- Success Animation -->
+    <div class="success-animation" id="successAnimation">
+        <div class="success-content">
+            <div class="success-checkmark">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2>Payment Successful!</h2>
+            <p>Generating your boarding passes...</p>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const passengerCount = /*[[${passengers}]]*/ 1;
+        const passengerDetails = document.getElementById('passengerDetails');
+
+        // Generate random occupied seats
+        const occupiedSeats = new Set();
+        const totalSeats = 18; // 6 rows * 3 seats
+        const numOccupied = Math.floor(Math.random() * 8) + 3; // 3-10 seats occupied
+        while(occupiedSeats.size < numOccupied) {
+            const row = Math.floor(Math.random() * 6) + 1;
+            const col = String.fromCharCode(65 + Math.floor(Math.random() * 3));
+            occupiedSeats.add(`${row}${col}`);
+        }
+
+        // Keep track of selected seats for each passenger
+        const selectedSeats = new Map();
+
+        // Create input fields and seat selection for each passenger
+        for (let i = 1; i <= passengerCount; i++) {
+            const passengerHtml = `
+                <div class="passenger-section" style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #eee;">
+                    <h4 style="margin-bottom: 1rem; color: #666;">Passenger ${i}</h4>
+                    <div class="card-input">
+                        <label>Full Name</label>
+                        <input type="text" name="passenger${i}Name" required placeholder="Enter full name">
+                    </div>
+                    <div class="card-input">
+                        <label>Mobile Number</label>
+                        <input type="tel" name="passenger${i}Mobile" required placeholder="Enter 10-digit number" 
+                               pattern="[0-9]{10}" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                    </div>
+                    <div class="seat-map">
+                        <h4>Select Seat</h4>
+                        <input type="hidden" name="passenger${i}Seat" required>
+                        <div class="airplane">
+                            <div class="airplane-nose"></div>
+                            <div class="rows">
+                                ${generateSeats(i)}
+                            </div>
+                        </div>
+                        <div class="seat-legend">
+                            <div class="legend-item">
+                                <div class="legend-color legend-available"></div>
+                                <span>Available</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color legend-selected"></div>
+                                <span>Your Selection</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #f1c40f"></div>
+                                <span>Selected by Other Passenger</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color legend-occupied"></div>
+                                <span>Occupied</span>
+                            </div>
+                        </div>
+    </div>
+  </div>
+            `;
+            passengerDetails.insertAdjacentHTML('beforeend', passengerHtml);
+        }
+
+        function generateSeats(passengerIndex) {
+            let html = '';
+            for (let row = 1; row <= 6; row++) {
+                html += `<div class="row">`;
+                // Left group (ABC)
+                html += `<div class="seat-group">`;
+                for (let col = 0; col < 3; col++) {
+                    const seatNumber = `${row}${String.fromCharCode(65 + col)}`;
+                    const isOccupied = occupiedSeats.has(seatNumber);
+                    html += `
+                        <div class="seat ${isOccupied ? 'occupied' : ''}" 
+                             data-seat="${seatNumber}" 
+                             onclick="selectSeat(this, ${passengerIndex})"
+                             ${isOccupied ? 'title="Seat Occupied"' : ''}>
+                            ${seatNumber}
+                        </div>`;
+                }
+                html += `</div>`;
+                
+                // Right group (DEF)
+                html += `<div class="seat-group">`;
+                for (let col = 3; col < 6; col++) {
+                    const seatNumber = `${row}${String.fromCharCode(65 + col)}`;
+                    const isOccupied = occupiedSeats.has(seatNumber);
+                    html += `
+                        <div class="seat ${isOccupied ? 'occupied' : ''}" 
+                             data-seat="${seatNumber}" 
+                             onclick="selectSeat(this, ${passengerIndex})"
+                             ${isOccupied ? 'title="Seat Occupied"' : ''}>
+                            ${seatNumber}
+                        </div>`;
+                }
+                html += `</div>`;
+                html += `</div>`;
+            }
+            return html;
+        }
+
+        function updateSeatDisplay() {
+            // Update all seat displays
+            document.querySelectorAll('.seat').forEach(seat => {
+                const seatNumber = seat.dataset.seat;
+                seat.classList.remove('selected', 'selected-by-other');
+                
+                // Check if seat is selected by any passenger
+                selectedSeats.forEach((selectedSeat, passengerNum) => {
+                    if (selectedSeat === seatNumber) {
+                        const currentPassengerSection = seat.closest('.passenger-section');
+                        const passengerIndex = Array.from(document.querySelectorAll('.passenger-section')).indexOf(currentPassengerSection) + 1;
+                        
+                        if (passengerNum === passengerIndex) {
+                            seat.classList.add('selected');
+                        } else {
+                            seat.classList.add('selected-by-other');
+                        }
+                    }
+                });
+            });
+        }
+
+        function selectSeat(seatElement, passengerIndex) {
+            if (seatElement.classList.contains('occupied') || seatElement.classList.contains('selected-by-other')) return;
+            
+            // Update selected seat for this passenger
+            const seatNumber = seatElement.dataset.seat;
+            selectedSeats.set(passengerIndex, seatNumber);
+            
+            // Update hidden input
+            document.querySelector(`input[name="passenger${passengerIndex}Seat"]`).value = seatNumber;
+            
+            // Update display
+            updateSeatDisplay();
+        }
+
+        function formatCardNumber(input) {
+            let value = input.value.replace(/\D/g, '');
+            let formattedValue = '';
+            for (let i = 0; i < value.length; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formattedValue += ' ';
+                }
+                formattedValue += value[i];
+            }
+            input.value = formattedValue;
+        }
+
+        function formatExpiry(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substr(0, 2) + '/' + value.substr(2);
+            }
+            input.value = value;
+        }
+
+        function handlePayment(event) {
+            console.log("HANDLE PAYMENT CALLED");
+            event.preventDefault();
+            
+            // Collect flight details from Thymeleaf variables
+            const flightNumber = /*[[${flightNumber}]]*/ '';
+            const from = /*[[${from}]]*/ '';
+            const to = /*[[${to}]]*/ '';
+            const date = /*[[${date}]]*/ '';
+            const numOfSeats = /*[[${passengers}]]*/ 1;
+            const price = /*[[${amount}]]*/ 0;
+
+            // Collect all passengers' info
+            const passengers = [];
+            for (let i = 1; i <= numOfSeats; i++) {
+                passengers.push({
+                    name: document.querySelector(`input[name='passenger${i}Name']`).value,
+                    mobile: document.querySelector(`input[name='passenger${i}Mobile']`).value,
+                    seat: document.querySelector(`input[name='passenger${i}Seat']`).value
+                });
+            }
+
+            // Store passengers and flight details in sessionStorage for email sending
+            sessionStorage.setItem('passengers', JSON.stringify(passengers));
+            sessionStorage.setItem('flightDetails', JSON.stringify({
+                flightNumber,
+                from,
+                to,
+                date,
+                price
+            }));
+
+            // Prepare booking data
+            const bookingData = {
+                start: from,
+                end: to,
+                date: date,
+                flightNumber,
+                numOfSeats,
+                price,
+                passengers: JSON.stringify(passengers)
+            };
+
+            // Send booking to backend
+            fetch('/api/bookings/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(bookingData)
+            })
+            .then(response => response.text())
+            .then(result => {
+                if (result.startsWith('group:')) {
+                    const groupId = result.split(':')[1];
+                    window.location.href = '/boarding-pass?group=' + groupId;
+                } else if (!isNaN(result)) {
+                    window.location.href = '/boarding-pass?bookingId=' + result;
+                } else {
+                window.location.href = '/boarding-pass';
+                }
+            })
+            .catch(() => {
+                alert('Booking failed. Please try again.');
+            });
+
+            return false;
+        }
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('paymentForm');
+        if (form) {
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                handlePayment(event);
+            });
+        }
+    });
+    </script>
+</body>
+</html>

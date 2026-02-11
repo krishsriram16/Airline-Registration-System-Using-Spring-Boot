@@ -1,0 +1,189 @@
+<!--
+  index-user.html
+  This is the main user landing page after login. It allows users to search for flights and start the booking process.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>KUB Airlines</title>
+  <!------Font awesome cdn link-------->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+  <!------CSS file link------->
+  <link rel="stylesheet" th:href="@{/css/style.css}" href="../../static/css/style.css">
+  <style>
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 9%;
+      background: white;
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+    .navbar {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin: 0 auto;
+      padding: 0;
+      flex: 1;
+      justify-content: center;
+    }
+    .header .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.5rem;
+      text-decoration: none;
+      color: #333;
+    }
+    .header a:not(.logo) {
+      text-decoration: none;
+      color: #333;
+      font-size: 1.1rem;
+      transition: color 0.3s;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding: 0.5rem 1rem;
+    }
+    .header a:hover:not(.logo) {
+      color: #2ecc71;
+    }
+    .header .user-avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2rem;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #f5f5f5;
+      transition: background 0.3s;
+    }
+    .header .user-avatar:hover {
+      background: #e0f7ef;
+    }
+    .header .user-avatar img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+
+<body>
+<!-- header section starts  -->
+<header class="header">
+  <a href="/index-user" class="logo"><i class="fas fa-plane"></i> KUB Airlines</a>
+  <nav class="navbar" style="flex: 1; justify-content: center;">
+    <a href="/index-user">Home</a>
+    <a href="/index-user#book-form">Booking</a>
+    <a href="/weight-calculator">Weight Calculator</a>
+  </nav>
+  <a href="/user/my-flights" class="user-avatar" style="margin-left: 2rem; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: none; transition: background 0.3s;">
+    <img src="../../static/images/user.svg" th:src="@{/images/user.svg}" alt="My Flights" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: none; display: block; margin: 0; padding: 0; vertical-align: middle;" />
+  </a>
+</header>
+<!-----header section ends---->
+
+<!-----home section starts---->
+<section class="home" id="home">
+  <div class="home-slider">
+    <div class="slide">
+      <div class="box" >
+        <div class="hero">
+          <h1 style="font-size: 4.5rem; margin-bottom: 1rem;">FLY WITH US</h1>
+          <p style="font-size: 1.8rem; margin-bottom: 2.5rem;">Connecting People, Places, And Cultures.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-----home section ends------>
+
+<!-----Book section starts----->
+<section class="book" id="book">
+  <h1 class="heading">
+    <span>B</span>
+    <span>o</span>
+    <span>o</span>
+    <span>k</span>
+    <span class="space"></span>
+    <span>N</span>
+    <span>o</span>
+    <span>w</span>
+  </h1>
+</section>
+<section class="book-form" id="book-form">
+  <form action="/flight-options" method="GET">
+    <div class="inputBox">
+      <span>From</span>
+      <input type="text" name="from" placeholder="Place name" required>
+    </div>
+    <div class="inputBox">
+      <span>To</span>
+      <input type="text" name="to" placeholder="Place name" required>
+    </div>
+    <div class="inputBox">
+      <span>Travel Date</span>
+      <input type="date" name="date" required min="">
+    </div>
+    <div class="inputBox">
+      <span>Passengers</span>
+      <input type="number" name="passengers" placeholder="Number of passengers" min="1" required>
+    </div>
+    <input type="submit" value="Check Price" class="btn">
+  </form>
+</section>
+<div class="covid">
+  <br>
+  <br>
+</div>
+<!-----Book section ends------->
+
+<!-----Footer section starts----->
+<div class="footer">
+  <div class="row">
+    <div class="footer-col-1">
+      <h3>Download Our App</h3>
+      <p>Download App For Android And IOS Mobile Phone.</p>
+      <div class="app-logo">
+        <img src="../../static/images/play-store.png" th:src="@{/images/play-store.png}">
+        <img src="../../static/images/app-store.png" th:src="@{/images/app-store.png}">
+      </div>
+    </div>
+    <div class="footer-col-2">
+      <a href="#" class="logo"><i class="fas fa-plane" aria-hidden="true"></i> KUB Airlines</a>
+    </div>
+    <div class="footer-col-3">
+      <h3>Useful Links</h3>
+      <ul>
+        <li>Coupons</li>
+        <li>Blog Post</li>
+        <li>Return Policy</li>
+        <li>Join Affiliate</li>
+      </ul>
+    </div>
+    <div class="footer-col-4">
+      <h3>Follow us</h3>
+      <ul>
+        <li><i class="fa-brands fa-facebook"></i> Facebook</li>
+        <li><i class="fa-brands fa-twitter"></i> Twitter</li>
+        <li><i class="fa-brands fa-instagram"></i> Instagram</li>
+        <li><i class="fa-brands fa-youtube"></i> Youtube</li>
+      </ul>
+    </div>
+  </div>
+  <hr>
+  <p class="copyright">Copyright 2023 - Krish Airlines</p>
+</div>
+</body>
+</html> 

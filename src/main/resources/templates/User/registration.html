@@ -1,0 +1,216 @@
+<!--
+  registration.html
+  This page provides the registration form for new users to sign up for the airline booking system.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"  xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Krish</title>
+
+   <!------Font awesome cdn link-------->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+   <!------CSS file link------->
+    <link rel="stylesheet" href="../../static/css/style.css" th:href="@{/css/style.css}">
+</head>
+<body>
+   <!-- header section starts  -->
+   <header class="header">
+    <a href="/index-user" class="logo"><i class="fas fa-plane" aria-hidden="true"></i> KUB Airlines</a>
+    <nav class="navbar">
+      <a href="/index-user">Home</a>
+      <a href="/index-user#book-form">Booking</a>
+    </nav>
+    </header>
+   <!-----header section ends---->
+
+   <!-----Registration section starts-->
+   <section class="log">
+    <img class="wave" src="../../static/images/wave.png" th:src="@{/images/wave.png}">
+    <div class="container">
+        <div class="img">
+            <img src="../../static/images/bg.svg" th:src="@{/images/bg.svg}">
+        </div>
+        <div class="login-content">
+            <form id="registrationForm" >
+                <h2 class="title">Get started</h2>
+                   <div class="input-div one">
+                      <div class="i">
+                        <i class="fas fa-user"></i>
+                      </div>
+                      <div class="div">
+                          <input type="text" class="input" id="firstname" placeholder="First name">
+                      </div>
+                   </div>
+                <div class="input-div one">
+                    <div class="i">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="div">
+                        <input type="text" class="input" id="lastname"  placeholder="Last name">
+                    </div>
+                </div>
+                   <div class="input-div one">
+                    <div class="i">
+                            <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <div class="div">
+                        <input type="email" class="input" id="email"  placeholder="abc@gmail.com">
+                    </div>
+                 </div>
+                   <div class="input-div pass">
+                      <div class="i"> 
+                           <i class="fas fa-lock"></i>
+                      </div>
+                      <div class="div">
+                         <input type="password" class="input" id="password" placeholder="Password">
+                   </div>
+                </div>
+                <input type="submit" class="btn" value="Create an account" >
+                <div id="error-message"></div>
+                <div id="loading-indicator" style="display: none;">Registering...</div>
+            </form>
+        </div>
+    </div>
+ 
+ </section>
+
+
+   <!-----Footer section starts----->
+   <div class="footer">
+       <div class="row">
+           <div class="footer-col-1">
+               <h3>Download Our App</h3>
+               <p>Download App for Android and jos mobile phone.</p>
+               <div class="app-logo">
+                   <img src="../../static/images/play-store.png" th:src="@{/images/play-store.png}">
+                   <img src="../../static/images/app-store.png" th:src="@{/images/app-store.png}">
+               </div>
+           </div>
+           <div class="footer-col-2">
+               <a href="#" class="logo"><i class="fas fa-plane" aria-hidden="true"></i> KUB Airlines</a>
+           </div>
+           <div class="footer-col-3">
+               <h3>Useful Links</h3>
+               <ul>
+                   <li>Coupons</li>
+                   <li>Blog Post</li>
+                   <li>Return Policy</li>
+                   <li>Join Affiliate</li>
+               </ul>
+           </div>
+           <div class="footer-col-4">
+               <h3>Follow us</h3>
+               <ul>
+                   <li><i class="fa-brands fa-facebook"></i> Facebook</li>
+                   <li><i class="fa-brands fa-twitter"></i> Twitter</li>
+                   <li><i class="fa-brands fa-instagram"></i> Instagram</li>
+                   <li><i class="fa-brands fa-youtube"></i> Youtube</li>
+               </ul>
+           </div>
+       </div>
+       <hr>
+       <p class="copyright">Copyright 2023 - Krish Airlines</p>
+   </div>
+   <!-----Footer section ends------->
+   <script type="text/javascript" >
+       function handleFormSubmit(event) {
+           event.preventDefault();
+           const formData = {
+               firstname: document.getElementById('firstname').value,
+               lastname: document.getElementById('lastname').value,
+               email: document.getElementById('email').value,
+               password: document.getElementById('password').value
+           };
+
+           // Validate form data
+           if (!formData.firstname || !formData.lastname || !formData.email || !formData.password) {
+               const errorMessage = document.getElementById('error-message');
+               errorMessage.textContent = 'Please fill in all fields';
+               errorMessage.style.color = '#ff3333';
+               return;
+           }
+
+           const errorMessage = document.getElementById('error-message');
+           const loadingIndicator = document.getElementById('loading-indicator');
+           errorMessage.textContent = ''; // Clear any previous error message
+           loadingIndicator.style.display = 'block'; // Show loading indicator
+
+           // Log the data being sent (for debugging)
+           console.log('Sending registration data:', formData);
+
+           fetch('http://localhost:8084/api/v1/auth/register', {
+               method: 'POST',
+               headers: {
+                   'Content-Type': 'application/json',
+               },
+               body: JSON.stringify(formData),
+           })
+               .then(response => {
+                   if (!response.ok) {
+                       return response.json().then(data => {
+                           throw new Error(data.message || 'Registration failed');
+                       });
+                   }
+                   return response.json();
+               })
+               .then(data => {
+                   const jwtToken = data.token;
+
+                   // Store the JWT token in localStorage
+                   localStorage.setItem('jwtToken', jwtToken);
+
+                   // Navigate to the new page once the user is authenticated
+                   redirectToProtectedPage();
+               })
+               .catch(error => {
+                   errorMessage.textContent = error.message || 'Registration failed. Please try again.';
+                   errorMessage.style.color = '#ff3333';
+                   console.error('Registration error:', error);
+               })
+               .finally(() => {
+                   loadingIndicator.style.display = 'none'; // Hide loading indicator
+               });
+       }
+       function redirectToProtectedPage() {
+           // Check if the JWT token is available in localStorage
+           const jwtToken = localStorage.getItem('jwtToken');
+           if (jwtToken) {
+               // Show a success message
+               const successMessage = document.createElement('div');
+               successMessage.style.cssText = `
+                   position: fixed;
+                   top: 50%;
+                   left: 50%;
+                   transform: translate(-50%, -50%);
+                   background: white;
+                   padding: 20px;
+                   border-radius: 10px;
+                   box-shadow: 0 0 20px rgba(0,0,0,0.2);
+                   text-align: center;
+                   z-index: 1000;
+               `;
+               successMessage.innerHTML = `
+                   <i class="fas fa-check-circle" style="color: #2ecc71; font-size: 3rem;"></i>
+                   <h3 style="margin: 10px 0; color: #333;">Registration Successful!</h3>
+                   <p style="color: #666;">Redirecting to homepage...</p>
+               `;
+               document.body.appendChild(successMessage);
+
+               // Redirect to the index page after a short delay
+               setTimeout(() => {
+                   window.location.href = '/';
+               }, 2000);
+           } else {
+               // If token is not available, redirect back to the registration page
+               window.location.href = '/api/v1/auth/registration';
+           }
+       }
+
+       const loginForm = document.getElementById('registrationForm');
+       loginForm.addEventListener('submit', handleFormSubmit);
+   </script>
+</body>
+</html>

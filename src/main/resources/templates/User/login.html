@@ -1,0 +1,112 @@
+<!--
+  login.html
+  This page provides the login form for users to access their accounts in the airline booking system.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"  xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Krish</title>
+
+   <!------Font awesome cdn link-------->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+
+   <!------CSS file link------->
+   <link rel="stylesheet" href="../../static/css/style.css" th:href="@{/css/style.css}">
+</head>
+<body>
+   <!-- header section starts  -->
+   <header class="header">
+   <a href="/index-user" class="logo"><i class="fas fa-plane" aria-hidden="true"></i> KUB Airlines</a>
+   <nav class="navbar">
+       <a href="/index-user">Home</a>
+       <a href="/index-user#book-form">Booking</a>
+   </nav>
+   </header>
+<section class="log">
+   <img class="wave" src="../../static/images/wave.png" th:src="@{/images/wave.png}">
+   <div class="container">
+       <div class="img">
+           <img src="../../static/images/bg.svg" th:src="@{/images/bg.svg}">
+       </div>
+       <div class="login-content">
+           <form id="loginForm" action="/api/v1/auth/login-process" method="post">
+               <h2 class="title">Welcome</h2>
+                  <div class="input-div one">
+                     <div class="i">
+                             <i class="fas fa-user"></i>
+                     </div>
+                     <div class="div">
+                             <input type="text" id="username" name="username" placeholder="email" required>
+                     </div>
+                  </div>
+                  <div class="input-div pass">
+                     <div class="i">
+                          <i class="fas fa-lock"></i>
+                     </div>
+                     <div class="div">
+                          <input type="password" id="password" name="password" placeholder="password" required>
+                  </div>
+               </div>
+               <a href="#">Forgot Password?</a>
+               <input type="submit" class="btn" value="Login">
+                <a href="/api/v1/auth/registration" class="sign">Sign Up</a>
+               <div id="error-message">
+                   <!-- Spring Security error message will show here if redirected with ?error=true -->
+                   <span th:if="${param.error}" style="color:#ff3333;">Invalid email or password</span>
+               </div>
+               <div id="loading-indicator" style="display: none;">Logging in...</div>
+           </form>
+       </div>
+   </div>
+</section>
+
+
+   <!-----Footer section starts----->
+   <div class="footer">
+       <div class="row">
+           <div class="footer-col-1">
+               <h3>Download Our App</h3>
+               <p>Download App for Android and jos mobile phone.</p>
+               <div class="app-logo">
+                   <img src="../../static/images/play-store.png" th:src="@{/images/play-store.png}">
+                   <img src="../../static/images/app-store.png" th:src="@{/images/app-store.png}">
+               </div>
+           </div>
+           <div class="footer-col-2">
+               <a href="#" class="logo"><i class="fas fa-plane" aria-hidden="true"></i> KUB Airlines</a>
+           </div>
+           <div class="footer-col-3">
+               <h3>Useful Links</h3>
+               <ul>
+                   <li>Coupons</li>
+                   <li>Blog Post</li>
+                   <li>Return Policy</li>
+                   <li>Join Affiliate</li>
+               </ul>
+           </div>
+           <div class="footer-col-4">
+               <h3>Follow us</h3>
+               <ul>
+                   <li><i class="fa-brands fa-facebook"></i> Facebook</li>
+                   <li><i class="fa-brands fa-twitter"></i> Twitter</li>
+                   <li><i class="fa-brands fa-instagram"></i> Instagram</li>
+                   <li><i class="fa-brands fa-youtube"></i> Youtube</li>
+               </ul>
+           </div>
+       </div>
+       <hr>
+       <p class="copyright">Copyright 2023 - Krish Airlines</p>
+   </div>
+   <!-----Footer section ends------->
+
+<!-----Custom js file link----->
+<script type="text/javascript" >
+// JavaScript login logic removed for session-based login
+</script>
+
+</body>
+
+</html>

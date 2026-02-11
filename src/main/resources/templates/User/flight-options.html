@@ -1,0 +1,238 @@
+<!--
+  flight-options.html
+  This page displays available flight options based on user search criteria. Users select a flight to proceed to payment.
+  Used after the user enters travel details.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Options - KUB Airlines</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <style>
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 9%;
+            background: white;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+        }
+        .navbar {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .header .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #333;
+        }
+        .header a:not(.logo) {
+            text-decoration: none;
+            color: #333;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        .header a:hover:not(.logo) {
+            color: #2ecc71;
+        }
+        .login-btn {
+            background-color: #2ecc71;
+            color: white !important;
+            padding: 0.7rem 1.5rem !important;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        .login-btn:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        .flight-options {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .flight-header {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .flight-header h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .flight-details {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            color: #666;
+        }
+        .flight-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s;
+        }
+        .flight-card:hover {
+            transform: translateY(-2px);
+        }
+        .airline-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .airline-logo {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eee;
+        }
+        .flight-details-card {
+            flex-grow: 1;
+            margin-left: 2rem;
+        }
+        .flight-route {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.2rem;
+            color: #333;
+        }
+        .flight-time {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        .price-section {
+            text-align: right;
+        }
+        .price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2ecc71;
+            margin-bottom: 0.5rem;
+        }
+        .book-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .book-btn:hover {
+            background: #27ae60;
+        }
+        .flight-number {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/index-user" class="logo"><i class="fas fa-plane"></i> KUB Airlines</a>
+        <nav class="navbar" style="flex: 1; justify-content: center;">
+            <a href="/index-user">Home</a>
+            <a href="/index-user#book-form">Booking</a>
+            <a href="/weight-calculator">Weight Calculator</a>
+        </nav>
+        <a href="/user/my-flights" class="user-avatar" style="margin-left: 2rem; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: none; transition: background 0.3s;">
+            <img src="../../static/images/user.svg" th:src="@{/images/user.svg}" alt="My Flights" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: none; display: block; margin: 0; padding: 0; vertical-align: middle;" />
+        </a>
+    </header>
+
+    <div class="flight-options">
+        <div class="flight-header">
+            <h2>Available Flights</h2>
+            <div class="flight-details">
+                <span th:text="${from + ' → ' + to}">From → To</span>
+                <span th:text="${'Date: ' + date}">Date</span>
+                <span th:text="${passengers + ' Passenger(s)'}">Passengers</span>
+            </div>
+        </div>
+
+        <!-- IndiGo -->
+        <div class="flight-card">
+            <div class="airline-info">
+                <img src="../../static/images/indigo-logo.png" th:src="@{/images/indigo-logo.png}" alt="IndiGo" class="airline-logo">
+                <div class="flight-details-card">
+                    <div class="flight-route">
+                        <span th:text="${from}">From</span>
+                        <i class="fas fa-plane"></i>
+                        <span th:text="${to}">To</span>
+                    </div>
+                    <div class="flight-time">Departure: 10:00 AM</div>
+                    <div class="flight-number">Flight: 6E-2491</div>
+                </div>
+            </div>
+            <div class="price-section">
+                <div class="price">₹5,400</div>
+                <a th:href="@{/payment(flightNumber='6E-2491', price=5400, from=${from}, to=${to}, date=${date}, passengers=${passengers})}" class="book-btn">Book Now</a>
+            </div>
+        </div>
+
+        <!-- Air India -->
+        <div class="flight-card">
+            <div class="airline-info">
+                <img src="../../static/images/air-india-logo.png" th:src="@{/images/air-india-logo.png}" alt="Air India" class="airline-logo">
+                <div class="flight-details-card">
+                    <div class="flight-route">
+                        <span th:text="${from}">From</span>
+                        <i class="fas fa-plane"></i>
+                        <span th:text="${to}">To</span>
+                    </div>
+                    <div class="flight-time">Departure: 2:30 PM</div>
+                    <div class="flight-number">Flight: AI-184</div>
+                </div>
+            </div>
+            <div class="price-section">
+                <div class="price">₹6,200</div>
+                <a th:href="@{/payment(flightNumber='AI-184', price=6200, from=${from}, to=${to}, date=${date}, passengers=${passengers})}" class="book-btn">Book Now</a>
+            </div>
+        </div>
+
+        <!-- Vistara -->
+        <div class="flight-card">
+            <div class="airline-info">
+                <img src="../../static/images/vistara-logo.png" th:src="@{/images/vistara-logo.png}" alt="Vistara" class="airline-logo">
+                <div class="flight-details-card">
+                    <div class="flight-route">
+                        <span th:text="${from}">From</span>
+                        <i class="fas fa-plane"></i>
+                        <span th:text="${to}">To</span>
+                    </div>
+                    <div class="flight-time">Departure: 5:45 PM</div>
+                    <div class="flight-number">Flight: UK-825</div>
+                </div>
+            </div>
+            <div class="price-section">
+                <div class="price">₹7,100</div>
+                <a th:href="@{/payment(flightNumber='UK-825', price=7100, from=${from}, to=${to}, date=${date}, passengers=${passengers})}" class="book-btn">Book Now</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

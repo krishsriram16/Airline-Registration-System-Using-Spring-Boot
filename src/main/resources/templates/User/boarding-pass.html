@@ -1,0 +1,400 @@
+<!--
+  boarding-pass.html
+  This page displays the user's boarding pass after a successful booking. It shows flight, passenger, and seat details, and allows printing or emailing the boarding pass.
+  Used as the final step in the booking flow.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boarding Pass - KUB Airlines</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <link rel="stylesheet" href="../../static/css/style.css" th:href="@{/css/style.css}">
+    <style>
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 9%;
+            background: white;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+        }
+        .navbar {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .header .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #333;
+        }
+        .header a:not(.logo) {
+            text-decoration: none;
+            color: #333;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        .header a:hover:not(.logo) {
+            color: #2ecc71;
+        }
+        .login-btn {
+            background-color: #2ecc71;
+            color: white !important;
+            padding: 0.7rem 1.5rem !important;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        .login-btn:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        .boarding-passes {
+            max-width: 800px;
+            margin: 120px auto;
+            padding: 2rem;
+            padding-bottom: 100px;
+        }
+        .boarding-pass {
+            background: white;
+            border-radius: 18px;
+            padding: 2rem;
+            margin-bottom: 3.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 1.5px 6px rgba(0,0,0,0.08);
+            page-break-inside: avoid;
+            max-width: 600px;
+            min-width: 420px;
+            border: 3px dashed #2ecc71;
+            position: relative;
+            overflow: visible;
+        }
+        .airline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px dashed #eee;
+        }
+        .airline-logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .airline-logo i {
+            font-size: 2rem;
+            color: #2ecc71;
+        }
+        .airline-logo span {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+        .flight-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .info-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .info-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        .info-value {
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 500;
+        }
+        .passenger-info {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        .barcode {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px dashed #eee;
+        }
+        .barcode img {
+            height: 60px;
+        }
+        .action-buttons {
+            position: fixed;
+            bottom: 2rem;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: white;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .action-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: white;
+            min-width: 200px;
+        }
+        .print-btn {
+            background: #2ecc71;
+        }
+        .print-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+        .weight-calc-btn {
+            background: #f39c12;
+        }
+        .weight-calc-btn:hover {
+            background: #d68910;
+            transform: translateY(-2px);
+        }
+        .book-another-btn {
+            background: #3498db;
+        }
+        .book-another-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        @media print {
+            .action-buttons, .email-section {
+                display: none !important;
+            }
+            .boarding-passes {
+                margin: 0;
+                padding: 0;
+            }
+        }
+        .header .user-avatar img {
+            display: block;
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- header section starts  -->
+    <header class="header">
+        <a href="/index-user" class="logo"><i class="fas fa-plane"></i> KUB Airlines</a>
+        <nav class="navbar" style="flex: 1; justify-content: center;">
+            <a href="/index-user">Home</a>
+            <a href="/index-user#book-form">Booking</a>
+            <a href="/weight-calculator">Weight Calculator</a>
+        </nav>
+        <a href="/user/my-flights" class="user-avatar" style="margin-left: 2rem; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: none; transition: background 0.3s;">
+            <img src="../../static/images/user.svg" th:src="@{/images/user.svg}" alt="My Flights" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: none; display: block; margin: 0; padding: 0; vertical-align: middle;" />
+        </a>
+    </header>
+
+    <div class="boarding-passes">
+        <div th:if="${allBookings != null}" th:each="b : ${allBookings}">
+            <div class="boarding-pass">
+                <div class="airline-header">
+                    <div class="airline-logo">
+                        <i class="fas fa-plane"></i>
+                        <span>KUB Airlines</span>
+                    </div>
+                    <div class="boarding-pass-title">
+                        <h2>Boarding Pass</h2>
+                    </div>
+                </div>
+                <div class="flight-info">
+                    <div class="info-group">
+                        <span class="info-label">Passenger Name</span>
+                        <span class="info-value" th:text="${b.passengerName}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Mobile Number</span>
+                        <span class="info-value" th:text="${b.passengerMobile}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Seat</span>
+                        <span class="info-value" th:text="${b.seatNumber}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Email</span>
+                        <span class="info-value" th:text="${user.email}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">From</span>
+                        <span class="info-value" th:text="${b.fromLocation}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">To</span>
+                        <span class="info-value" th:text="${b.toLocation}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Date</span>
+                        <span class="info-value" th:text="${b.travelDate}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Flight</span>
+                        <span class="info-value" th:text="${b.flightNumber}"></span>
+                    </div>
+                </div>
+                <div class="barcode">
+                    <img th:src="@{'https://barcode.tec-it.com/barcode.ashx?data=' + ${b.flightNumber} + '-' + ${b.passengerName} + '&code=Code128'}" alt="Barcode">
+                </div>
+            </div>
+        </div>
+        <div th:if="${allBookings == null}">
+            <!-- fallback: show single boarding pass as before -->
+            <div class="boarding-pass">
+                <div class="airline-header">
+                    <div class="airline-logo">
+                        <i class="fas fa-plane"></i>
+                        <span>KUB Airlines</span>
+                    </div>
+                    <div class="boarding-pass-title">
+                        <h2>Boarding Pass</h2>
+                    </div>
+                </div>
+                <div class="flight-info">
+                    <div class="info-group">
+                        <span class="info-label">Passenger Name</span>
+                        <span class="info-value" th:text="${booking.passengerName}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Mobile Number</span>
+                        <span class="info-value" th:text="${booking.passengerMobile}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Seat</span>
+                        <span class="info-value" th:text="${booking.seatNumber}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Email</span>
+                        <span class="info-value" th:text="${user.email}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">From</span>
+                        <span class="info-value" th:text="${booking.fromLocation}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">To</span>
+                        <span class="info-value" th:text="${booking.toLocation}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Date</span>
+                        <span class="info-value" th:text="${booking.travelDate}"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Flight</span>
+                        <span class="info-value" th:text="${booking.flightNumber}"></span>
+                    </div>
+                </div>
+                <div class="barcode">
+                    <img th:src="@{'https://barcode.tec-it.com/barcode.ashx?data=' + ${booking.flightNumber} + '-' + ${booking.passengerName} + '&code=Code128'}" alt="Barcode">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Section -->
+    <div class="email-section" style="max-width: 800px; margin: 20px auto 100px; padding: 2rem; background: white; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+        <h3 style="margin-bottom: 1.5rem; color: #333;">Send Boarding Passes to Email</h3>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <input type="email" id="emailInput" placeholder="Enter your email address" 
+                   style="flex: 1; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; text-transform: lowercase;">
+            <button onclick="sendEmail()" class="action-button print-btn">
+                <i class="fas fa-paper-plane"></i> Send Email
+            </button>
+        </div>
+        <div id="emailStatus" style="margin-top: 1rem; font-size: 0.9rem;"></div>
+    </div>
+
+    <div class="action-buttons">
+        <button onclick="window.print()" class="action-button print-btn">
+            <i class="fas fa-print"></i> Print Boarding Passes
+        </button>
+        <a href="/weight-calculator" class="action-button weight-calc-btn">
+            <i class="fas fa-suitcase"></i> Luggage Calculator
+        </a>
+        <a href="/" class="action-button book-another-btn">
+            <i class="fas fa-plane-departure"></i> Book Another
+        </a>
+    </div>
+
+    <script>
+        function sendEmail() {
+            const emailInput = document.getElementById('emailInput');
+            const emailStatus = document.getElementById('emailStatus');
+            const email = emailInput.value.trim().toLowerCase();
+
+            if (!email) {
+                emailStatus.textContent = 'Please enter an email address';
+                emailStatus.style.color = '#e74c3c';
+                return;
+            }
+
+            if (!isValidEmail(email)) {
+                emailStatus.textContent = 'Please enter a valid email address';
+                emailStatus.style.color = '#e74c3c';
+                return;
+            }
+
+            // Show sending status
+            emailStatus.textContent = 'Sending email...';
+            emailStatus.style.color = '#3498db';
+
+            // Send API request
+            fetch('/api/bookings/send-email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email,
+                    flightDetails: JSON.parse(sessionStorage.getItem('flightDetails')),
+                    passengers: JSON.parse(sessionStorage.getItem('passengers'))
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => { throw new Error(text) });
+                }
+                return response.text();
+            })
+            .then(message => {
+                emailStatus.textContent = 'Email sent successfully!';
+                emailStatus.style.color = '#2ecc71';
+            })
+            .catch(error => {
+                emailStatus.textContent = error.message || 'Failed to send email. Please try again.';
+                emailStatus.style.color = '#e74c3c';
+                console.error('Error:', error);
+            });
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return emailRegex.test(email);
+        }
+    </script>
+</body>
+</html> 

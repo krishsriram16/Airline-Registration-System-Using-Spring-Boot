@@ -1,0 +1,357 @@
+<!--
+  weight-calculator.html
+  This page provides a tool for users to calculate baggage weight limits and fees for their flights.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Luggage Weight Calculator - KUB Airlines</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="../../static/css/style.css">
+    <style>
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 7%;
+            background: #fff;
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .header .logo {
+            font-size: 2.5rem;
+            font-weight: bolder;
+            color: #333;
+            text-decoration: none;
+        }
+        .header .logo i {
+            color: #3498db;
+            margin-right: 0.5rem;
+        }
+        .header .navbar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .header .navbar a {
+            font-size: 1.7rem;
+            color: #666;
+            text-decoration: none;
+            margin-left: 2rem;
+        }
+        .header .navbar a:hover {
+            color: #3498db;
+        }
+        .header .user-icon {
+            display: flex;
+            align-items: center;
+        }
+        .header .user-icon img {
+            width: 30px;
+            height: 30px;
+        }
+        .calculator-container {
+            margin-top: 100px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .item-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .preset-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .preset-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        .preset-item i {
+            font-size: 1.5em;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        .custom-item-form {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .custom-item-form input {
+            margin: 10px 0;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
+        }
+        .weight-summary {
+            margin-top: 20px;
+            padding: 20px;
+            background: #e8f4f8;
+            border-radius: 8px;
+        }
+        .weight-summary h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .weight-bar {
+            height: 20px;
+            background: #eee;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .weight-progress {
+            height: 100%;
+            background: #3498db;
+            transition: width 0.3s;
+        }
+        .warning {
+            color: #e74c3c;
+            margin-top: 10px;
+            display: none;
+        }
+        .added-items {
+            margin: 20px 0;
+        }
+        .added-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #fff;
+            border-radius: 4px;
+            margin: 5px 0;
+        }
+        .remove-item {
+            color: #e74c3c;
+            cursor: pointer;
+        }
+        .weight-limit-form {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f8ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .weight-limit-form input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100px;
+        }
+        .weight-limit-form button {
+            padding: 8px 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .weight-limit-form button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/index-user" class="logo"><i class="fas fa-plane" aria-hidden="true"></i> KUB Airlines</a>
+        <nav class="navbar" style="flex: 1; justify-content: center;">
+            <a href="/index-user">Home</a>
+            <a href="/index-user#book-form">Booking</a>
+            <a href="/weight-calculator" class="active">Weight Calculator</a>
+        </nav>
+        <a href="/user/my-flights" class="user-avatar" style="margin-left: 2rem; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: none; transition: background 0.3s;">
+            <img src="../../static/images/user.svg" th:src="@{/images/user.svg}" alt="My Flights" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: none; display: block; margin: 0; padding: 0; vertical-align: middle;" />
+        </a>
+    </header>
+
+    <div class="calculator-container">
+        <h1 class="heading">Luggage Weight Calculator</h1>
+        
+        <div class="weight-limit-form">
+            <label for="weightLimit">Set Weight Limit (kg):</label>
+            <input type="number" id="weightLimit" min="1" step="0.5">
+            <button onclick="updateWeightLimit()">Set Limit</button>
+        </div>
+
+        <div class="item-list">
+            <div class="preset-item" onclick="addPresetItem('Laptop', 2.5)">
+                <i class="fas fa-laptop"></i>
+                <p>Laptop</p>
+                <small>2.5 kg</small>
+            </div>
+            <div class="preset-item" onclick="addPresetItem('Suitcase', 15)">
+                <i class="fas fa-suitcase"></i>
+                <p>Suitcase</p>
+                <small>15 kg</small>
+            </div>
+            <div class="preset-item" onclick="addPresetItem('Backpack', 5)">
+                <i class="fas fa-briefcase"></i>
+                <p>Backpack</p>
+                <small>5 kg</small>
+            </div>
+            <div class="preset-item" onclick="addPresetItem('Camera', 1.5)">
+                <i class="fas fa-camera"></i>
+                <p>Camera</p>
+                <small>1.5 kg</small>
+            </div>
+            <div class="preset-item" onclick="addPresetItem('Toiletries', 2)">
+                <i class="fas fa-pump-soap"></i>
+                <p>Toiletries</p>
+                <small>2 kg</small>
+            </div>
+            <div class="preset-item" onclick="addPresetItem('Books', 3)">
+                <i class="fas fa-book"></i>
+                <p>Books</p>
+                <small>3 kg</small>
+            </div>
+        </div>
+
+        <div class="custom-item-form">
+            <h3>Add Custom Item</h3>
+            <input type="text" id="customItemName" placeholder="Item name">
+            <input type="number" id="customItemWeight" placeholder="Weight in kg" step="0.1" min="0">
+            <button onclick="addCustomItem()" class="btn-2">Add Item</button>
+        </div>
+
+        <div class="added-items" id="addedItems">
+            <!-- Added items will appear here -->
+        </div>
+
+        <div class="weight-summary">
+            <h3>Total Weight: <span id="totalWeight">0</span> kg</h3>
+            <div class="weight-bar">
+                <div class="weight-progress" id="weightProgress"></div>
+            </div>
+            <p>Maximum allowed weight: <span id="maxWeight">20</span> kg</p>
+            <p class="warning" id="warning">Warning: You have exceeded the maximum allowed weight!</p>
+        </div>
+    </div>
+
+    <script>
+        let items = [];
+        let maxWeight = 20; // Default max weight
+
+        // Load saved weight limit and items on page load
+        window.addEventListener('load', function() {
+            const savedLimit = localStorage.getItem('weightLimit');
+            if (savedLimit) {
+                maxWeight = parseFloat(savedLimit);
+                document.getElementById('maxWeight').textContent = maxWeight;
+                document.getElementById('weightLimit').value = maxWeight;
+            }
+
+            const savedItems = localStorage.getItem('items');
+            if (savedItems) {
+                items = JSON.parse(savedItems);
+                updateDisplay();
+            }
+        });
+
+        function updateWeightLimit() {
+            const newLimit = parseFloat(document.getElementById('weightLimit').value);
+            if (!newLimit || newLimit <= 0) {
+                alert('Please enter a valid weight limit');
+                return;
+            }
+            maxWeight = newLimit;
+            document.getElementById('maxWeight').textContent = maxWeight;
+            localStorage.setItem('weightLimit', maxWeight);
+            updateDisplay();
+        }
+
+        function addPresetItem(name, weight) {
+            addItem(name, weight);
+        }
+
+        function addCustomItem() {
+            const name = document.getElementById('customItemName').value;
+            const weight = parseFloat(document.getElementById('customItemWeight').value);
+            
+            if (!name || isNaN(weight) || weight <= 0) {
+                alert('Please enter valid item name and weight');
+                return;
+            }
+
+            addItem(name, weight);
+            
+            // Clear inputs
+            document.getElementById('customItemName').value = '';
+            document.getElementById('customItemWeight').value = '';
+        }
+
+        function addItem(name, weight) {
+            const totalWeight = items.reduce((sum, item) => sum + item.weight, 0) + weight;
+            
+            // Show warning if adding this item would exceed the limit
+            if (totalWeight > maxWeight) {
+                if (!confirm(`Adding this item will exceed your weight limit of ${maxWeight}kg. Add anyway?`)) {
+                    return;
+                }
+            }
+            
+            items.push({ name, weight });
+            localStorage.setItem('items', JSON.stringify(items));
+            updateDisplay();
+        }
+
+        function removeItem(index) {
+            items.splice(index, 1);
+            localStorage.setItem('items', JSON.stringify(items));
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const addedItemsDiv = document.getElementById('addedItems');
+            const totalWeightSpan = document.getElementById('totalWeight');
+            const weightProgress = document.getElementById('weightProgress');
+            const warning = document.getElementById('warning');
+            
+            // Calculate total weight
+            const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
+            
+            // Update items list
+            addedItemsDiv.innerHTML = items.map((item, index) => `
+                <div class="added-item">
+                    <span>${item.name} - ${item.weight} kg</span>
+                    <i class="fas fa-times remove-item" onclick="removeItem(${index})"></i>
+                </div>
+            `).join('');
+            
+            // Update total weight display
+            totalWeightSpan.textContent = totalWeight.toFixed(1);
+            
+            // Update progress bar
+            const progressPercentage = (totalWeight / maxWeight) * 100;
+            weightProgress.style.width = Math.min(progressPercentage, 100) + '%';
+            weightProgress.style.background = progressPercentage > 100 ? '#e74c3c' : '#3498db';
+            
+            // Show/hide warning
+            warning.style.display = totalWeight > maxWeight ? 'block' : 'none';
+            if (totalWeight > maxWeight) {
+                warning.textContent = `Warning: You have exceeded the weight limit of ${maxWeight}kg!`;
+            }
+        }
+    </script>
+</body>
+</html>

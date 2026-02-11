@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Flights - Krish Airlines</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <link rel="stylesheet" href="../../static/css/style.css" th:href="@{/css/style.css}">
+    <style>
+        body {
+            background: #f4f8fb;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+            padding: 2.5rem 3rem;
+        }
+        .dashboard-title {
+            color: #222;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 2.5rem;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .booking-list {
+            margin-top: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2.5rem;
+        }
+        .booking-card {
+            border: 1.5px solid #27ae60;
+            border-radius: 16px;
+            padding: 2rem 2.5rem;
+            background: #f9f9f9;
+            box-shadow: 0 2px 12px rgba(39,174,96,0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            position: relative;
+            transition: box-shadow 0.2s;
+        }
+        .booking-card:hover {
+            box-shadow: 0 8px 32px rgba(39,174,96,0.13);
+        }
+        .booking-info {
+            flex: 1 1 auto;
+            font-size: 1.08rem;
+            color: #222;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .booking-status {
+            font-weight: 700;
+            color: #fff;
+            background: #27ae60;
+            border-radius: 8px;
+            padding: 0.3rem 1.2rem;
+            margin-left: 1rem;
+            font-size: 1rem;
+            display: inline-block;
+        }
+        .booking-status.cancelled {
+            background: #ff3333;
+        }
+        .cancel-btn, .delete-btn {
+            background: #fff;
+            color: #e74c3c;
+            border: 2px solid #e74c3c;
+            border-radius: 8px;
+            padding: 0.5rem 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 0.7rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .cancel-btn:hover, .delete-btn:hover {
+            background: #e74c3c;
+            color: #fff;
+        }
+        .delete-btn {
+            border: 2px solid #888;
+            color: #888;
+            background: #fff;
+            margin-right: 0;
+            margin-left: 0.5rem;
+        }
+        .delete-btn:hover {
+            background: #888;
+            color: #fff;
+        }
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .no-bookings {
+            text-align: center;
+            color: #888;
+            font-size: 1.3rem;
+            margin-top: 2rem;
+        }
+        .popup {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #27ae60;
+            color: #fff;
+            padding: 1.2rem 2.5rem;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 12px rgba(39,174,96,0.13);
+            z-index: 9999;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<header class="header">
+    <a href="/index-user" class="logo"><i class="fas fa-plane"></i> KUB Airlines</a>
+    <nav class="navbar" style="flex: 1; justify-content: center;">
+        <a href="/index-user">Home</a>
+        <a href="/index-user#book-form">Booking</a>
+        <a href="/weight-calculator">Weight Calculator</a>
+        <a href="/api/v1/auth/logout" style="margin-left: 1rem; color: #e74c3c;">Logout</a>
+    </nav>
+    <a href="/user/my-flights" class="user-avatar" style="margin-left: 2rem; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: none; transition: background 0.3s;">
+        <img src="../../static/images/user.svg" th:src="@{/images/user.svg}" alt="My Flights" style="width: 32px; height: 32px; object-fit: contain; border-radius: 50%; background: none; display: block; margin: 0; padding: 0; vertical-align: middle;" />
+    </a>
+</header>
+
+<div class="main-content-wrapper">
+<div class="dashboard-container">
+    <div class="dashboard-title">My Booked Flights</div>
+    <div th:if="${#lists.isEmpty(bookings)}" class="no-bookings">
+        <i class="fas fa-plane-slash" style="font-size:2rem;color:#27ae60;"></i><br>
+        You have no bookings yet.<br>
+        <a href="/index-user" style="color:#27ae60;text-decoration:underline;">Book a flight now!</a>
+    </div>
+    <div class="booking-list">
+        <div th:each="booking : ${bookings}" class="booking-card">
+            <div class="booking-info">
+                <div><b>Flight:</b> <span th:text="${booking.flightNumber} ?: 'N/A'"></span></div>
+                <div><b>Status:</b> 
+                    <span th:text="${booking.isConfirmed} ? 'Confirmed' : 'Cancelled'" th:classappend="${booking.isConfirmed} ? 'booking-status' : 'booking-status cancelled'"></span>
+                </div>
+                <div><b>From:</b> <span th:text="${booking.fromLocation} ?: 'N/A'"></span></div>
+                <div><b>To:</b> <span th:text="${booking.toLocation} ?: 'N/A'"></span></div>
+                <div><b>Date:</b> <span th:text="${booking.travelDate} ?: 'N/A'"></span></div>
+                <div><b>User Email:</b> <span th:text="${booking.passengerEmail} ?: 'N/A'"></span></div>
+                <div><b>Passenger Name:</b> <span th:text="${booking.passengerName} ?: 'N/A'"></span></div>
+                <div><b>Amount Paid:</b> <span th:text="'₹' + ${booking.price}"></span></div>
+            </div>
+            <div class="action-buttons">
+                <form th:if="${booking.isConfirmed}" th:action="@{'/user/bookings/' + ${booking.id} + '/cancel'}" method="post" style="display:inline;">
+                    <button type="submit" class="cancel-btn" onclick="return handleCancel(event, this)">Cancel</button>
+                </form>
+                <button class="delete-btn" th:attr="data-id=${booking.id}" onclick="handleDelete(this.getAttribute('data-id'))"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<div class="popup" id="popupMsg">Booking cancelled successfully!</div>
+<script>
+    function handleCancel(event, btn) {
+        event.preventDefault();
+        const form = btn.closest('form');
+        fetch(form.action, { method: 'POST' })
+            .then(res => res.ok ? res.text() : Promise.reject(res.text()))
+            .then(() => {
+                showPopup('Booking cancelled successfully!');
+                setTimeout(() => window.location.reload(), 1200);
+            })
+            .catch(() => showPopup('Failed to cancel booking.'));
+        return false;
+    }
+    function showPopup(msg) {
+        const popup = document.getElementById('popupMsg');
+        popup.textContent = msg;
+        popup.style.display = 'block';
+        setTimeout(() => { popup.style.display = 'none'; }, 1000);
+    }
+    function handleDelete(bookingId) {
+        if (!confirm('Are you sure you want to delete this booking?')) return;
+        fetch(`/api/bookings/${bookingId}`, { method: 'DELETE' })
+            .then(res => res.ok ? res.text() : Promise.reject(res.text()))
+            .then(() => {
+                showPopup('Booking deleted successfully!');
+                setTimeout(() => window.location.reload(), 1200);
+            })
+            .catch(() => showPopup('Failed to delete booking.'));
+    }
+</script>
+
+<div class="footer">
+    <div class="row">
+        <div class="footer-col-1">
+            <h3>Download Our App</h3>
+            <p>Download App for Android and iOS mobile phone.</p>
+            <div class="app-logo">
+                <img src="../../static/images/play-store.png" th:src="@{/images/play-store.png}">
+                <img src="../../static/images/app-store.png" th:src="@{/images/app-store.png}">
+            </div>
+        </div>
+        <div class="footer-col-2">
+            <a href="#" class="logo"><i class="fas fa-plane" aria-hidden="true"></i> KUB Airlines</a>
+        </div>
+        <div class="footer-col-3">
+            <h3>Useful Links</h3>
+            <ul>
+                <li>Coupons</li>
+                <li>Blog Post</li>
+                <li>Return Policy</li>
+                <li>Join Affiliate</li>
+            </ul>
+        </div>
+        <div class="footer-col-4">
+            <h3>Follow us</h3>
+            <ul>
+                <li><i class="fa-brands fa-facebook"></i> Facebook</li>
+                <li><i class="fa-brands fa-twitter"></i> Twitter</li>
+                <li><i class="fa-brands fa-instagram"></i> Instagram</li>
+                <li><i class="fa-brands fa-youtube"></i> Youtube</li>
+            </ul>
+        </div>
+    </div>
+    <hr>
+    <p class="copyright">Copyright 2023 - Krish Airlines</p>
+</div>
+</body>
+</html> 

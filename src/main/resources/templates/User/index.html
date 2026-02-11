@@ -1,0 +1,301 @@
+<!--
+  index.html
+  This is the public landing page for the airline booking system. It provides general information and access to login/registration.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>KUB Airlines</title>
+  <!------Font awesome cdn link-------->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+  <!------CSS file link------->
+  <link rel="stylesheet" th:href="@{/css/style.css}" href="../../static/css/style.css">
+  <style>
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 9%;
+      background: white;
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+    .navbar {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin: 0;
+      padding: 0;
+    }
+    .header .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.5rem;
+      text-decoration: none;
+      color: #333;
+    }
+    .header a:not(.logo) {
+      text-decoration: none;
+      color: #333;
+      font-size: 1.1rem;
+      transition: color 0.3s;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding: 0.5rem 1rem;
+    }
+    .header a:hover:not(.logo) {
+      color: #2ecc71;
+    }
+    .login-btn {
+      background-color: #2ecc71;
+      color: white !important;
+      padding: 0.7rem 1.5rem !important;
+      border-radius: 5px;
+      transition: all 0.3s ease;
+    }
+    .login-btn:hover {
+      background-color: #27ae60;
+      transform: translateY(-2px);
+    }
+    .header .login-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7rem;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      margin-left: 1rem;
+      background-color: #f5f5f5;
+      width: 40px;
+      height: 40px;
+    }
+    .header .login-icon:hover {
+      background-color: rgba(46, 204, 113, 0.1);
+      transform: translateY(-2px);
+    }
+    .header .login-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  </style>
+</head>
+
+<body>
+<!-- header section starts  -->
+<header class="header">
+  <a href="/" class="logo"><i class="fas fa-plane"></i> KUB Airlines</a>
+  <nav class="navbar">
+    <a href="/">Home</a>
+    <a href="/#book-form">Booking</a>
+    <a href="/weight-calculator">Weight Calculator</a>
+  </nav>
+</header>
+<!-----header section ends---->
+
+<!-----home section starts---->
+<section class="home" id="home">
+  <div class="home-slider">
+    <div class="slide">
+      <div class="box" >
+        <div class="hero">
+          <h1 style="font-size: 4.5rem; margin-bottom: 1rem;">FLY WITH US</h1>
+          <p style="font-size: 1.8rem; margin-bottom: 2.5rem;">Connecting People, Places, And Cultures.</p>
+          <div class="auth-buttons">
+            <a href="/api/v1/auth/login" class="btn login-btn">Login</a>
+            <a href="/api/v1/auth/registration" class="btn register-btn">Sign Up</a>
+          </div>
+        </div>
+        <style>
+          .auth-buttons {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            justify-content: center;
+          }
+          .btn {
+            padding: 0.8rem 1.8rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+          }
+          .login-btn {
+            background-color: #2ecc71;
+            color: white;
+          }
+          .login-btn:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+          }
+          .register-btn {
+            background-color: transparent;
+            color: #2ecc71;
+            border: 2px solid #2ecc71;
+          }
+          .register-btn:hover {
+            background-color: #2ecc71;
+            color: white;
+            transform: translateY(-2px);
+          }
+        </style>
+      </div>
+    </div>
+  </div>
+</section>
+<!-----home section ends------>
+
+<!-----Book section starts----->
+<section class="book" id="book">
+  <h1 class="heading">
+    <span>B</span>
+    <span>o</span>
+    <span>o</span>
+    <span>k</span>
+    <span class="space"></span>
+    <span>N</span>
+    <span>o</span>
+    <span>w</span>
+  </h1>
+</section>
+<section class="book-form" id="book-form">
+  <form action="/flight-options" method="GET">
+    <div class="inputBox">
+      <span>From</span>
+      <input type="text" name="from" placeholder="Place name" required>
+    </div>
+    <div class="inputBox">
+      <span>To</span>
+      <input type="text" name="to" placeholder="Place name" required>
+    </div>
+    <div class="inputBox">
+      <span>Travel Date</span>
+      <input type="date" name="date" required min="">
+    </div>
+    <div class="inputBox">
+      <span>Passengers</span>
+      <input type="number" name="passengers" placeholder="Number of passengers" min="1" required>
+    </div>
+    <input type="submit" value="Check Price" class="btn">
+  </form>
+</section>
+<div class="covid">
+<!--  <a href="#" class="btn-3">-->
+<!--    Check Covid-19 entry requirements-->
+<!--  </a>-->
+  <br>
+  <br>
+</div>
+<!-- End of Available Flight Paths Section removal -->
+<!-----Book section ends------->
+
+<!-----Footer section starts----->
+<div class="footer">
+  <div class="row">
+    <div class="footer-col-1">
+      <h3>Download Our App</h3>
+      <p>Download App for Android and jos mobile phone.</p>
+      <div class="app-logo">
+        <img src="../../static/images/play-store.png" th:src="@{/images/play-store.png}">
+        <img src="../../static/images/app-store.png" th:src="@{/images/app-store.png}">
+      </div>
+    </div>
+    <div class="footer-col-2">
+      <a href="#" class="logo"><i class="fas fa-plane" aria-hidden="true"></i> KUB Airlines</a>
+    </div>
+    <div class="footer-col-3">
+      <h3>Useful Links</h3>
+      <ul>
+        <li>Coupons</li>
+        <li>Blog Post</li>
+        <li>Return Policy</li>
+        <li>Join Affiliate</li>
+      </ul>
+    </div>
+    <div class="footer-col-4">
+      <h3>Follow us</h3>
+      <ul>
+        <li><i class="fa-brands fa-facebook"></i> Facebook</li>
+        <li><i class="fa-brands fa-twitter"></i> Twitter</li>
+        <li><i class="fa-brands fa-instagram"></i> Instagram</li>
+        <li><i class="fa-brands fa-youtube"></i> Youtube</li>
+      </ul>
+    </div>
+  </div>
+  <hr>
+  <p class="copyright">Copyright 2023 - Krish Airlines</p>
+</div>
+---Footer section ends-----
+
+---Custom js file link---
+<script type="text/javascript">
+
+  function checkPrice() {
+     const formData = {
+       bstart: document.getElementById('bstart').value,
+       bend: document.getElementById('bEnd').value,
+       bnumofseat: document.getElementById('numOfSeat').value
+     };
+
+     const errorMessage = document.getElementById('error-message');
+     const loadingIndicator = document.getElementById('loading-indicator');
+     const bookNowBtn = document.getElementById('bookNowbtn');
+
+     errorMessage.textContent = '';
+     loadingIndicator.style.display = 'block';
+
+     const jwtToken = localStorage.getItem('jwtToken');
+
+     if (jwtToken) {
+       fetch('http://localhost:8083/api/v1/demo-controller/checkPrice', {
+         method: 'GET',
+         headers: {
+           'Authorization': `Bearer ${jwtToken}`,
+           'Content-Type': 'application/json'
+         },
+         body: JSON.stringify(formData)
+       })
+               .then(response => {
+                 if (!response.ok) {
+                   throw new Error('Network response was not ok');
+                 }
+                 return response.json();
+               })
+               .then(data => {
+                 if (data) {
+                   bookNowBtn.style.visibility = 'visible';
+                 }
+               })
+               .catch(error => {
+                 errorMessage.textContent = 'Error checking price. Please try again.';
+                 console.error('Error:', error.message);
+               })
+               .finally(() => {
+                 loadingIndicator.style.display = 'none';
+               });
+     } else {
+       window.location.href = '/api/v1/auth/login';
+     }
+  }
+
+
+  const myBtn = document.getElementById('btnclick');
+  myBtn.addEventListener('click', function (event)
+  {
+    event.preventDefault();
+    checkPrice();
+  }, false);
+
+
+</script>
+
+</body>
+</html>
