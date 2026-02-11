@@ -1,4 +1,4 @@
-# Island Registration System (ARMS)
+# Airline Registration System (ARMS)
 
 A comprehensive Spring Boot application for managing airline reservations and passenger registrations. This system demonstrates modern backend development practices with secure authentication, RESTful APIs, and database integration.
 
