@@ -3,21 +3,25 @@ package com.krish.arms.config;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.security.Key;
-import java.util.*;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class JwtService {
 
+    /**
+     * This secret is treated as a raw text key, NOT Base64.
+     * It must be at least 32 characters long for HS256.
+     */
     @Value("${jwt.secret:your-jwt-secret-key-here-should-be-at-least-256-bits}")
     private String SECRET_KEY;
     public String extractUsername(String token) {
@@ -69,8 +73,13 @@ public class JwtService {
                 .getBody();
     }
 
+    /**
+     * Build the HMAC signing key directly from the UTF-8 bytes of the configured secret.
+     * This avoids treating arbitrary strings as Base64 and prevents
+     * "Illegal base64 character" errors when the secret contains characters like '.' or '-'.
+     */
     private Key getSignInKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
+        byte[] keyBytes = SECRET_KEY.getBytes(StandardCharsets.UTF_8);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }
